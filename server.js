@@ -268,45 +268,72 @@ async function readFromNeon() {
       };
     });
 
-    return {
+   return {
       clientes: clientesRes.rows,
       empleados: empleadosRes.rows,
       libros: mergedLibros.length >= 200 ? mergedLibros : (localFallback.libros || []),
-      reservas: reservasRes.rows.map((r) => ({
-        ...r,
-        fecha_reserva: formatDateISO(r.fecha_reserva)
-      })),
+      reservas: reservasRes.rows.map((r) => {
+        const estRes = r.estado || "Pendiente";
+        return {
+          ...r,
+          id_reserva: Number(r.id_reserva),
+          id_cliente: Number(r.id_cliente),
+          id_libro: Number(r.id_libro),
+          estado: estRes,
+          estado_reserva: {
+            texto: estRes,
+            clase: estRes === "Aprobada" ? "badge-green" : "badge-orange"
+          },
+          fecha_reserva: formatDateISO(r.fecha_reserva)
+        };
+      }),
       prestamos: prestamosRes.rows.map((p) => {
         const base = formatDateISO(p.fecha_prestamo);
         const dt = new Date(base + "T12:00:00Z");
         dt.setUTCDate(dt.getUTCDate() + 7);
-        const textoEstado = p.estado_texto || "Vigente";
+        const textoEstado = p.estado_texto || p.estado || "Vigente";
+        const badgeObj = {
+          texto: textoEstado,
+          clase: textoEstado === "Devuelto" ? "badge-green" : "badge-orange"
+        };
         return {
           ...p,
           id_prestamo: Number(p.id_prestamo),
           id_cliente: Number(p.id_cliente),
           id_administrador: Number(p.id_administrador || 1),
           id_libro: Number(p.id_libro),
+          estado: textoEstado,
           estado_texto: textoEstado,
-          estado_libro: {
-            texto: textoEstado,
-            clase: textoEstado === "Devuelto" ? "badge-green" : "badge-orange"
-          },
+          estado_libro: badgeObj,
+          estado_prestamo: badgeObj,
           fecha_prestamo: base,
           fecha_devolucion_esperada: dt.toISOString().split("T")[0]
         };
       }),
       renovaciones: renovacionesRes.rows.map((rn) => ({
         ...rn,
+        id_renovacion: Number(rn.id_renovacion),
+        id_prestamo: Number(rn.id_prestamo),
         fecha_solicitud: formatDateISO(rn.fecha_solicitud),
         nueva_fecha_devolucion: formatDateISO(rn.nueva_fecha_devolucion)
       })),
-      sanciones: sancionesRes.rows.map((s) => ({
-        ...s,
-        monto_multa: Number(s.monto_multa),
-        fecha_sancion: formatDateISO(s.fecha_sancion)
-      }))
-    
+      sanciones: sancionesRes.rows.map((s) => {
+        const estSan = s.estado || "Activa";
+        const badgeSan = {
+          texto: estSan,
+          clase: estSan === "Pagada" || estSan === "Resuelta" ? "badge-green" : "badge-red"
+        };
+        return {
+          ...s,
+          id_sancion: Number(s.id_sancion),
+          id_prestamo: Number(s.id_prestamo),
+          monto_multa: Number(s.monto_multa || 0),
+          estado: estSan,
+          estado_sancion: badgeSan,
+          estado_libro: badgeSan,
+          fecha_sancion: formatDateISO(s.fecha_sancion)
+        };
+      })
     };
   } finally {
     client.release();
