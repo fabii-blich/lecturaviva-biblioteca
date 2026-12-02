@@ -421,8 +421,10 @@ for (const l of data.libros || []) {
   const idGenero = await getOrCreateCatalogId(client, "GENERO", "id_genero", l.genero, "Literatura");
   const idEditorial = await getOrCreateCatalogId(client, "EDITORIAL", "id_editorial", l.editorial, "Planeta");
   const cod = l.cod_libro || l.codigo || `LIB-${String(l.id_libro || Date.now()).padStart(4, "0")}`;
-  const tituloReal = l.nombre || l.titulo || l.title || null;
-  const autorReal = l.autor || l.author || null;
+  const rawTitle = (l.nombre || l.titulo || l.title || "").trim();
+      const tituloReal = rawTitle && rawTitle !== "Sin título" ? rawTitle : null;
+      const rawAutor = (l.autor || l.author || "").trim();
+      const autorReal = rawAutor && rawAutor !== "Autor Desconocido" ? rawAutor : null;
   const temaReal = l.tema || l.sinopsis || l.descripcion || "Literatura general";
   const estadoVal = ["Disponible", "Reservado", "Prestado"].includes(l.estado)
     ? l.estado
