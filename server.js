@@ -274,6 +274,7 @@ async function readFromNeon() {
       libros: mergedLibros.length >= 200 ? mergedLibros : (localFallback.libros || []),
       reservas: reservasRes.rows.map((r) => {
         const estRes = r.estado || "Pendiente";
+        const fechaIso = formatDateISO(r.fecha_reserva);
         return {
           ...r,
           id_reserva: Number(r.id_reserva),
@@ -284,7 +285,10 @@ async function readFromNeon() {
             texto: estRes,
             clase: estRes === "Aprobada" ? "badge-green" : "badge-orange"
           },
-          fecha_reserva: formatDateISO(r.fecha_reserva)
+          fecha_reserva: fechaIso,
+          fecha_descompuesta: {
+            texto: fechaIso
+          }
         };
       }),
       prestamos: prestamosRes.rows.map((p) => {
