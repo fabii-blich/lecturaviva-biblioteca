@@ -255,16 +255,23 @@ async function readFromNeon() {
     `);
 
     const localFallback = readLocalDB();
+    const localBooksByCode = new Map(
+      (localFallback.libros || []).map((b) => [b.cod_libro, b])
+    );
+
+    const mergedLibros = librosRes.rows.map((l) => {
+      const saved = localBooksByCode.get(l.cod_libro) || {};
+      return {
+        ...saved,
+        ...l,
+        fecha_produccion: formatDateISO(l.fecha_produccion)
+      };
+    });
 
     return {
       clientes: clientesRes.rows,
       empleados: empleadosRes.rows,
-      libros: librosRes.rows.length > 0
-        ? librosRes.rows.map((l) => ({
-            ...l,
-            fecha_produccion: formatDateISO(l.fecha_produccion)
-          }))
-        : localFallback.libros || [],
+      libros: mergedLibros.length >= 200 ? mergedLibros : (localFallback.libros || []),
       reservas: reservasRes.rows.map((r) => ({
         ...r,
         fecha_reserva: formatDateISO(r.fecha_reserva)
@@ -289,6 +296,7 @@ async function readFromNeon() {
         monto_multa: Number(s.monto_multa),
         fecha_sancion: formatDateISO(s.fecha_sancion)
       }))
+    
     };
   } finally {
     client.release();
