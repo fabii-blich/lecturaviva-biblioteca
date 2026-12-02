@@ -432,7 +432,7 @@ for (const l of data.libros || []) {
 
   const res = await client.query(
     `INSERT INTO LIBRO (cod_libro, nombre, autor, tema, fecha_produccion, stock_disponible, estado, id_genero, id_editorial)
-     VALUES ($1, COALESCE($2, 'Libro ' || $1), COALESCE($3, 'Autor Registrado'), $4, $5, $6, $7, $8, $9)
+     VALUES ($1::text, COALESCE($2::text, 'Libro ' || $1::text), COALESCE($3::text, 'Autor Registrado'), $4, $5, $6, $7, $8, $9)
      ON CONFLICT (cod_libro) DO UPDATE SET
        nombre = COALESCE($2, LIBRO.nombre),
        autor = COALESCE($3, LIBRO.autor),
