@@ -567,7 +567,37 @@ app.get("/api/db", async (req, res) => {
     res.json(readLocalDB());
   }
 });
+app.get("/api/restaurar-libros", async (req, res) => {
+  try {
+    const fs = require("fs");
+    const path = require("path");
+    const raw = JSON.parse(fs.readFileSync(path.join(__dirname, "database.json"), "utf8"));
+    let actualizados = 0;
 
+    for (const l of raw.libros || []) {
+      const cod = l.cod_libro || l.codigo || `LIB-${String(l.id_libro).padStart(4, "0")}`;
+      const titulo = l.nombre || l.titulo || l.title;
+      const autor = l.autor || l.author;
+      const tema = l.tema || l.sinopsis || l.descripcion;
+
+      if (titulo && titulo !== "Sin título") {
+        await pool.query(
+          `UPDATE LIBRO
+           SET nombre = $1,
+               autor = COALESCE($2, autor),
+               tema = COALESCE($3, tema)
+           WHERE cod_libro = $4`,
+          [titulo, autor, tema, cod]
+        );
+        actualizados++;
+      }
+    }
+
+    res.json({ ok: true, mensaje: `Se actualizaron ${actualizados} libros reales en Neon.` });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
 app.post("/api/db", async (req, res) => {
   const newData = req.body;
   if (!newData || typeof newData !== "object") {
