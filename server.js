@@ -366,7 +366,8 @@ async function syncToNeon(data) {
       empIdMap.set(Number(e.id_empleado), res.rows[0].id_empleado);
     }
 
-    // 3. LIBROS
+    // 3. LIBROS (mapea por id_libro Y por cod_libro)
+    const bookCodeMap = new Map();
     for (const l of data.libros || []) {
       const idGenero = await getOrCreateCatalogId(client, "GENERO", "id_genero", l.genero, "Literatura");
       const idEditorial = await getOrCreateCatalogId(client, "EDITORIAL", "id_editorial", l.editorial, "Planeta");
@@ -400,12 +401,30 @@ async function syncToNeon(data) {
         ]
       );
       bookIdMap.set(Number(l.id_libro), res.rows[0].id_libro);
+      bookCodeMap.set(cod, res.rows[0].id_libro);
     }
+
+    // Helper para resolver IDs reales en Neon aunque el frontend mande otro formato
+    const resolveClienteId = async (rawId) => {
+      if (clientIdMap.has(Number(rawId))) return clientIdMap.get(Number(rawId));
+      const check = await client.query("SELECT id_cliente FROM CLIENTE WHERE id_cliente = $1", [Number(rawId) || 0]);
+      if (check.rows[0]) return check.rows[0].id_cliente;
+      const first = await client.query("SELECT id_cliente FROM CLIENTE ORDER BY id_cliente ASC LIMIT 1");
+      return first.rows[0]?.id_cliente || 1;
+    };
+
+    const resolveLibroId = async (rawId) => {
+      if (bookIdMap.has(Number(rawId))) return bookIdMap.get(Number(rawId));
+      const check = await client.query("SELECT id_libro FROM LIBRO WHERE id_libro = $1", [Number(rawId) || 0]);
+      if (check.rows[0]) return check.rows[0].id_libro;
+      const first = await client.query("SELECT id_libro FROM LIBRO ORDER BY id_libro ASC LIMIT 1");
+      return first.rows[0]?.id_libro || 1;
+    };
 
     // 4. RESERVAS
     for (const r of data.reservas || []) {
-      const dbClienteId = clientIdMap.get(Number(r.id_cliente)) || 1;
-      const dbLibroId = bookIdMap.get(Number(r.id_libro)) || 1;
+      const dbClienteId = await resolveClienteId(r.id_cliente);
+      const dbLibroId = await resolveLibroId(r.id_libro);
       const idDia = await getOrCreateDiaId(client, r.fecha_reserva);
       const cod = r.codigo_reserva || `RES-${String(r.id_reserva || Date.now()).slice(-4)}`;
       const estadoVal = ["Pendiente", "Aprobada", "Rechazada", "Completada"].includes(r.estado)
@@ -425,14 +444,14 @@ async function syncToNeon(data) {
       );
     }
 
-    // 5. PRÉSTAMOS, RENOVACIONES Y SANCIONES (sincronización limpia de transacciones)
+    // 5. PRÉSTAMOS, RENOVACIONES Y SANCIONES
     if (Array.isArray(data.prestamos)) {
       await client.query("TRUNCATE TABLE SANCION, RENOVACION, PRESTAMO_LIBRO RESTART IDENTITY CASCADE");
 
       for (const p of data.prestamos) {
-        const dbClienteId = clientIdMap.get(Number(p.id_cliente)) || 1;
+        const dbClienteId = await resolveClienteId(p.id_cliente);
         const dbAdminId = empIdMap.get(Number(p.id_administrador)) || 1;
-        const dbLibroId = bookIdMap.get(Number(p.id_libro)) || 1;
+        const dbLibroId = await resolveLibroId(p.id_libro);
         const idDia = await getOrCreateDiaId(client, p.fecha_prestamo);
         const estadoVal = ["Vigente", "Renovado", "Devuelto", "Vencido con Sanción"].includes(p.estado_texto)
           ? p.estado_texto
@@ -473,7 +492,6 @@ async function syncToNeon(data) {
         );
       }
     }
-
     await client.query("COMMIT");
   } catch (err) {
     await client.query("ROLLBACK");
@@ -482,7 +500,6 @@ async function syncToNeon(data) {
     client.release();
   }
 }
-
 // ================= RUTAS API DE LA BASE DE DATOS =================
 
 app.get("/api/db", async (req, res) => {
