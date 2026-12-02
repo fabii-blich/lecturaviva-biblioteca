@@ -280,8 +280,18 @@ async function readFromNeon() {
         const base = formatDateISO(p.fecha_prestamo);
         const dt = new Date(base + "T12:00:00Z");
         dt.setUTCDate(dt.getUTCDate() + 7);
+        const textoEstado = p.estado_texto || "Vigente";
         return {
           ...p,
+          id_prestamo: Number(p.id_prestamo),
+          id_cliente: Number(p.id_cliente),
+          id_administrador: Number(p.id_administrador || 1),
+          id_libro: Number(p.id_libro),
+          estado_texto: textoEstado,
+          estado_libro: {
+            texto: textoEstado,
+            clase: textoEstado === "Devuelto" ? "badge-green" : "badge-orange"
+          },
           fecha_prestamo: base,
           fecha_devolucion_esperada: dt.toISOString().split("T")[0]
         };
