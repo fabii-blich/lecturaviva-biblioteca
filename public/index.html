@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LecturaViva | Gran Biblioteca de 200 Obras Reales</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cormorant+Garamond:ital,wght@0,700;1,700&family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;1,9..144,700&family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ================= PANTALLA 1: BIENVENIDA CON COLLAGE INFINITO ================= -->
+  <section id="welcome-screen" class="screen active">
+    <div class="collage-bg-wall" aria-hidden="true">
+      <div class="collage-row row-right-slow" id="collage-row-1"></div>
+      <div class="collage-row row-right-medium" id="collage-row-2"></div>
+      <div class="collage-row row-right-fast" id="collage-row-3"></div>
+      <div class="collage-vintage-tint"></div>
+    </div>
+
+    <div class="vintage-sparkles" aria-hidden="true">
+      <span class="v-float f1">⚜️</span>
+      <span class="v-float f2">📜</span>
+      <span class="v-float f3">🕯️</span>
+      <span class="v-float f4">🪶</span>
+      <span class="v-float f5">✨</span>
+    </div>
+
+    <div class="welcome-wrapper">
+      <div class="welcome-card vintage-frame">
+        <span class="corner-ornament top-left">❧</span>
+        <span class="corner-ornament top-right">❧</span>
+        <span class="corner-ornament bottom-left">❧</span>
+        <span class="corner-ornament bottom-right">❧</span>
+
+        <div class="vintage-crest">
+          <span>✦</span> GRAN BIBLIOTECA ILUSTRADA • 200 OBRAS REALES <span>✦</span>
+        </div>
+
+        <h1 class="vintage-main-title">
+          Bienvenido a <br>
+          <span class="gradient-vintage-text">LecturaViva</span>
+        </h1>
+
+        <div class="ornamental-divider">
+          <span></span><i>❖</i><span></span>
+        </div>
+
+        <p class="welcome-desc">
+          Explora <strong>200 libros reales</strong> con sus portadas originales en <em>Cuento, Acción, Novela, Terror y Fantasía</em>, código bibliográfico, editorial y stock en vivo. 
+          Guarda tus favoritos, llena tu <strong>Maleta de Reserva</strong> o gestiona préstamos y sanciones como <strong>Administrador</strong>.
+        </p>
+
+        <div class="welcome-highlights">
+          <div class="highlight-item card-coral">
+            <img src="https://covers.openlibrary.org/b/isbn/9780156012195-M.jpg" alt="El Principito" />
+            <span>📖 200 Libros Reales</span>
+          </div>
+          <div class="highlight-item card-gold">
+            <img src="https://covers.openlibrary.org/b/isbn/9780547928227-M.jpg" alt="El Hobbit" />
+            <span>🧳 Maleta y Préstamos</span>
+          </div>
+          <div class="highlight-item card-sage">
+            <img src="https://covers.openlibrary.org/b/isbn/9780307474728-M.jpg" alt="Cien Años de Soledad" />
+            <span>🏛️ Salón IA Atenea</span>
+          </div>
+        </div>
+
+        <button id="btn-start" class="btn-primary btn-large vintage-cta">
+          ✦ Entrar a la Biblioteca ✦
+        </button>
+      </div>
+
+      <div class="welcome-showcase">
+        <div class="showcase-track">
+          <div class="vintage-book-frame frame-rose float-slow">
+            <img src="https://covers.openlibrary.org/b/isbn/9780156012195-L.jpg" alt="El Principito" />
+            <small>Cuento</small>
+          </div>
+          <div class="vintage-book-frame frame-gold float-delayed">
+            <img src="https://covers.openlibrary.org/b/isbn/9780439708180-L.jpg" alt="Harry Potter" />
+            <small>Fantasía</small>
+          </div>
+          <div class="vintage-book-frame frame-sage float-slow">
+            <img src="https://covers.openlibrary.org/b/isbn/9780451524935-L.jpg" alt="1984" />
+            <small>Novela</small>
+          </div>
+          <div class="vintage-book-frame frame-plum float-delayed">
+            <img src="https://covers.openlibrary.org/b/isbn/9780307743657-L.jpg" alt="El Resplandor" />
+            <small>Terror</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PANTALLA 2: MODAL REGISTRO / INICIO DE SESIÓN (CLIENTE Y EMPLEADO) ================= -->
+  <div id="auth-modal" class="modal-overlay hidden">
+    <div class="auth-card vintage-frame-small">
+      <button id="btn-close-auth" class="close-btn" title="Cerrar">✕</button>
+      
+      <div class="auth-header">
+        <div class="auth-banner-mini">
+          <img src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=700&q=80" alt="Biblioteca" />
+        </div>
+        <h2>❧ Pase de Biblioteca ❧</h2>
+        <p>Inicia sesión como Lector o Administrador, o regístrate con tu ficha completa.</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="tab-btn active" data-tab="login">Iniciar Sesión</button>
+        <button class="tab-btn" data-tab="register">Registrarse (Cliente)</button>
+      </div>
+
+      <!-- LOGIN UNIFICADO (CLIENTE O ADMINISTRADOR) -->
+      <form id="login-form" class="auth-form active">
+        <div class="input-group">
+          <label for="login-role">Rol de Acceso *</label>
+          <select id="login-role" required>
+            <option value="cliente">Lector / Cliente (Correo, DNI o Código)</option>
+            <option value="administrador">Administrador / Empleado (Usuario Admin)</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label for="login-email">Correo electrónico, DNI o Usuario Admin *</label>
+          <input type="text" id="login-email" placeholder="sofia@correo.com o admin_biblio" required />
+        </div>
+        <div class="input-group">
+          <label for="login-password">Contraseña *</label>
+          <input type="password" id="login-password" placeholder="••••••••" required />
+        </div>
+        <button type="submit" class="btn-primary btn-full">Ingresar al Salón de Lectura</button>
+      </form>
+
+      <!-- REGISTRO COMPLETO DE CLIENTE (TABLA CLIENTE + UBICACIÓN) -->
+      <form id="register-form" class="auth-form">
+        <div class="form-row">
+          <div class="input-group">
+            <label for="reg-nombres">Nombres *</label>
+            <input type="text" id="reg-nombres" placeholder="Ej. Sofía Elena" required />
+          </div>
+          <div class="input-group">
+            <label for="reg-apellidos">Apellidos *</label>
+            <input type="text" id="reg-apellidos" placeholder="Ej. Paredes Quispe" required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="input-group">
+            <label for="reg-dni">DNI (8 dígitos) *</label>
+            <input type="text" id="reg-dni" maxlength="8" pattern="[0-9]{8}" placeholder="Ej. 74829104" required />
+          </div>
+          <div class="input-group">
+            <label for="reg-telefono">Teléfono / Celular *</label>
+            <input type="tel" id="reg-telefono" placeholder="Ej. 987654321" required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="input-group">
+            <label for="reg-departamento">Departamento *</label>
+            <select id="reg-departamento" required>
+              <option value="1">Lima</option>
+              <option value="2">Arequipa</option>
+              <option value="3">Cusco</option>
+              <option value="4">La Libertad</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label for="reg-provincia">Provincia *</label>
+            <select id="reg-provincia" required>
+              <option value="1">Lima Metropolitana</option>
+              <option value="2">Callao</option>
+              <option value="3">Arequipa</option>
+              <option value="4">Cusco</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="input-group">
+            <label for="reg-distrito">Distrito *</label>
+            <select id="reg-distrito" required>
+              <option value="1">Cercado de Lima</option>
+              <option value="2">Miraflores</option>
+              <option value="3">San Isidro</option>
+              <option value="4">Santiago de Surco</option>
+              <option value="5">San Borja</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label for="reg-direccion">Dirección exacta *</label>
+            <input type="text" id="reg-direccion" placeholder="Av. Larco 450, Dpto 302" required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="input-group">
+            <label for="reg-email">Correo electrónico *</label>
+            <input type="email" id="reg-email" placeholder="sofia@correo.com" required />
+          </div>
+          <div class="input-group">
+            <label for="reg-password">Contraseña *</label>
+            <input type="password" id="reg-password" placeholder="Mínimo 6 caracteres" required />
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary btn-full">Generar Código de Cliente y Registrar</button>
+      </form>
+
+      <div class="guest-access">
+        <button id="btn-guest" class="btn-link">Entrar como Cliente Demo (Sofía)</button>
+        <span class="sep-dot">•</span>
+        <button id="btn-admin-demo" class="btn-link admin-demo-link">Entrar como Administrador Demo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= PANTALLA 3: BIBLIOTECA PRINCIPAL ================= -->
+  <div id="library-app" class="library-container hidden">
+    <div class="library-blurred-backdrop" aria-hidden="true"></div>
+    <div class="library-beige-veil" aria-hidden="true"></div>
+
+    <!-- Barra Superior -->
+    <header class="navbar-vintage">
+      <div class="navbar-top-trim">
+        <span>✦ GRAN COLECCIÓN DE 200 OBRAS REALES • PRÉSTAMOS CON RECOJO PRESENCIAL EN SEDE • CONSULTA TRAMAS EN EL SALÓN IA ATENEA ✦</span>
+      </div>
+
+      <div class="navbar-main-row">
+        <div class="nav-brand" id="btn-home-logo" style="cursor:pointer;" title="Volver al catálogo completo">
+          <div class="logo-emblem">
+            <span>📖</span>
+          </div>
+          <div class="brand-titles">
+            <span class="brand-name">LecturaViva</span>
+            <small class="brand-sub" id="user-code-subtitle">❧ Código Cliente: CLI-0001 ❧</small>
+          </div>
+        </div>
+
+        <div class="search-bar-vintage">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="search-input" placeholder="Buscar por título, código (LIB-0001), autor, editorial o tema..." />
+          <span class="search-ornament">✦</span>
+        </div>
+
+        <div class="nav-actions">
+          <button id="btn-nav-ai" class="btn-nav-pill ai-nav-btn">
+            🏛️ <span>Salón IA</span>
+          </button>
+
+          <button id="btn-nav-favorites" class="btn-nav-pill fav-nav-btn client-only">
+            ❤️ <span>Favoritos</span> <span id="fav-badge" class="mini-badge">0</span>
+          </button>
+
+          <button id="btn-nav-suitcase" class="btn-nav-pill suitcase-nav-btn client-only">
+            🧳 <span>Mi Maleta</span> <span id="suitcase-badge" class="mini-badge">0</span>
+          </button>
+
+          <button id="btn-my-requests" class="btn-nav-pill tickets-nav-btn client-only" title="Ver mis reservas, préstamos, renovaciones y sanciones">
+            🎫 <span>Historial & Préstamos</span> <span id="req-badge" class="mini-badge">0</span>
+          </button>
+
+          <button id="btn-admin-panel" class="btn-nav-pill admin-nav-btn admin-only hidden">
+            🛡️ <span>Panel Administrador</span>
+          </button>
+
+          <div class="user-pill-vintage">
+            <span>🪶</span> <span id="user-greeting">Hola, Lector</span>
+          </div>
+          
+          <button id="btn-logout" class="btn-logout-vintage">Salir</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- BANNER DE ALERTA POR SANCIÓN ACTIVA -->
+    <div id="sanction-warning-banner" class="sanction-banner hidden">
+      ⚠️ ATENCIÓN: Tienes una sanción/multa pendiente (<span id="sanction-amount-text">S/ 0.00</span>). No podrás solicitar nuevos préstamos ni renovaciones hasta regularizarla.
+    </div>
+
+    <!-- VISTA PRINCIPAL DEL CATÁLOGO (CLIENTE) -->
+    <main class="main-content" id="client-catalog-view">
+      <section class="hero-banner-library full-width-banner">
+        <div class="hero-bg-zoom"></div>
+        <div class="hero-overlay-gradient"></div>
+        
+        <div class="hero-content">
+          <span class="tag-pill">❧ Colección Oficial • 200 Obras Ilustradas ❧</span>
+          
+          <h2 class="moving-headline">
+            <span>Elige</span> <span>tu</span> <span>próxima</span> <span>gran</span> <span>lectura</span> 
+            <span>y</span> <span>recógela</span> <span>en</span> <span>tu</span> <span>sede</span>
+          </h2>
+
+          <p class="hero-subtitle-anim">
+            Explora 200 libros reales con su <strong>código bibliográfico, editorial, tema, stock y disponibilidad</strong>, guárdalos en tu <strong>🧳 Maleta</strong> y programa tu recojo presencial.
+          </p>
+
+          <div class="marquee-strip">
+            <div class="marquee-track fancy-marquee-font">
+              <span>✦ 200 Obras Reales con Portada Original ✦ Arma tu Maleta de Préstamo ✦ 4 Sedes de Recojo Presencial ✦ Consulta Tramas en el Salón IA Atenea ✦ Guarda tus Favoritos ✦ </span>
+              <span>✦ 200 Obras Reales con Portada Original ✦ Arma tu Maleta de Préstamo ✦ 4 Sedes de Recojo Presencial ✦ Consulta Tramas en el Salón IA Atenea ✦ Guarda tus Favoritos ✦ </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual-cards">
+          <div class="mini-book-float card-a">
+            <img src="https://covers.openlibrary.org/b/isbn/9780547928227-M.jpg" alt="El Hobbit">
+            <span>Fantasía</span>
+          </div>
+          <div class="mini-book-float card-b">
+            <img src="https://covers.openlibrary.org/b/isbn/9780307474728-M.jpg" alt="Cien Años">
+            <span>Novela</span>
+          </div>
+          <div class="mini-book-float card-c">
+            <img src="https://covers.openlibrary.org/b/isbn/9780307743657-M.jpg" alt="El Resplandor">
+            <span>Terror</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Barra de Categorías y Filtros de Tabla LIBRO -->
+      <section class="categories-section">
+        <div class="category-pills" id="category-filters">
+          <button class="cat-pill active" data-category="todos">📚 Todos (200)</button>
+          <button class="cat-pill" data-category="cuento">🧚 Cuento (40)</button>
+          <button class="cat-pill" data-category="accion">⚔️ Acción (40)</button>
+          <button class="cat-pill" data-category="novela">📜 Novela (40)</button>
+          <button class="cat-pill" data-category="terror">🕯️ Terror (40)</button>
+          <button class="cat-pill" data-category="fantasia">🐉 Fantasía (40)</button>
+          <button class="cat-pill" data-category="favoritos">❤️ Mis Favoritos</button>
+        </div>
+
+        <div class="extra-filters-row">
+          <select id="filter-status" class="vintage-select-sm">
+            <option value="todos">📊 Estado: Todos (Disponible / Reservado / Prestado)</option>
+            <option value="Disponible">🟢 Solo Disponibles</option>
+            <option value="Reservado">🟡 Reservados</option>
+            <option value="Prestado">🔴 Prestados</option>
+          </select>
+          <input type="text" id="filter-editorial" class="vintage-input-sm" placeholder="🏢 Filtrar por Editorial..." />
+          <input type="text" id="filter-tema" class="vintage-input-sm" placeholder="🏷️ Filtrar por Tema..." />
+        </div>
+      </section>
+
+      <!-- Vista dedicada de Favoritos -->
+      <div id="favorites-banner" class="favorites-header-box hidden">
+        <div>
+          <h3>❤️ Tu Página de Libros Favoritos</h3>
+          <p>Aquí aparecen todos los libros que marcaste con corazón porque te interesan. Puedes pasarlos directo a tu maleta para recogerlos.</p>
+        </div>
+        <button id="btn-back-all" class="btn-outline">← Ver los 200 libros</button>
+      </div>
+
+      <!-- Cuadrícula de 200 Libros -->
+      <section class="books-section">
+        <div class="section-header">
+          <h3 id="section-title">Todos los libros disponibles</h3>
+          <span id="books-count" class="count-label">200 libros</span>
+        </div>
+        <div id="books-grid" class="books-grid"></div>
+      </section>
+    </main>
+
+    <!-- ================= PANTALLA 4: PANEL ADMINISTRADOR (EMPLEADO) ================= -->
+    <main class="main-content hidden" id="admin-dashboard-view">
+      <div class="admin-panel-box">
+        <div class="admin-panel-header">
+          <div>
+            <h2>🛡️ Panel de Gestión Bibliotecaria • Administrador</h2>
+            <p class="muted-text">Valida reservas, aprueba préstamos, controla renovaciones, aplica sanciones y registra nuevos libros.</p>
+          </div>
+          <button id="btn-back-to-catalog" class="btn-outline">← Ver Catálogo Público</button>
+        </div>
+
+        <div class="admin-tabs-row">
+          <button class="cat-pill active admin-tab-btn" data-admintab="reservas">📋 1. Validar Reservas (<span id="count-admin-reservas">0</span>)</button>
+          <button class="cat-pill admin-tab-btn" data-admintab="prestamos">📖 2. Préstamos (<span id="count-admin-prestamos">0</span>)</button>
+          <button class="cat-pill admin-tab-btn" data-admintab="renovaciones">🔄 3. Renovaciones (<span id="count-admin-renovaciones">0</span>)</button>
+          <button class="cat-pill admin-tab-btn" data-admintab="sanciones">⚖️ 4. Sanciones (<span id="count-admin-sanciones">0</span>)</button>
+          <button class="cat-pill admin-tab-btn" data-admintab="libros">➕ 5. Nuevo Libro</button>
+          <button class="cat-pill admin-tab-btn" data-admintab="clientes">👥 6. Clientes Registrados</button>
+        </div>
+
+        <div id="admin-tab-reservas" class="admin-tab-content">
+          <h3>Solicitudes de Reserva (Tabla: RESERVA)</h3>
+          <div id="admin-reservas-list" class="admin-list-wrap"></div>
+        </div>
+
+        <div id="admin-tab-prestamos" class="admin-tab-content hidden">
+          <h3>Préstamos Emitidos (Tabla: PRESTAMO_LIBRO)</h3>
+          <div id="admin-prestamos-list" class="admin-list-wrap"></div>
+        </div>
+
+        <div id="admin-tab-renovaciones" class="admin-tab-content hidden">
+          <h3>Historial de Renovaciones (Tabla: RENOVACION)</h3>
+          <div id="admin-renovaciones-list" class="admin-list-wrap"></div>
+        </div>
+
+        <div id="admin-tab-sanciones" class="admin-tab-content hidden">
+          <h3>Aplicar o Levantar Sanción (Tabla: SANCION)</h3>
+          <form id="admin-sanction-form" class="pickup-form sanction-form-box">
+            <div class="form-row">
+              <div class="input-group">
+                <label for="sanction-id-prestamo">ID Préstamo Afectado *</label>
+                <input type="number" id="sanction-id-prestamo" placeholder="Ej. 1" required />
+              </div>
+              <div class="input-group">
+                <label for="sanction-monto">Monto de Multa (S/) *</label>
+                <input type="number" step="0.50" id="sanction-monto" placeholder="Ej. 15.00" required />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="input-group">
+                <label for="sanction-fecha">Fecha de Sanción (Día/Mes/Año) *</label>
+                <input type="date" id="sanction-fecha" required />
+              </div>
+              <div class="input-group">
+                <label for="sanction-estado">Estado de la Sanción *</label>
+                <select id="sanction-estado" required>
+                  <option value="Activa">Activa (Bloquea nuevos préstamos)</option>
+                  <option value="Pagada">Pagada / Levantada</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="btn-primary">Registrar Sanción</button>
+          </form>
+          <div id="admin-sanciones-list" class="admin-list-wrap"></div>
+        </div>
+
+        <div id="admin-tab-libros" class="admin-tab-content hidden">
+          <h3>Registrar Nueva Obra en Catálogo (Tabla: LIBRO)</h3>
+          <form id="admin-book-form" class="pickup-form" style="max-width:760px;">
+            <div class="form-row">
+              <div class="input-group">
+                <label for="book-cod">Código de Libro (cod_libro) *</label>
+                <input type="text" id="book-cod" placeholder="Ej. LIB-0201" required />
+              </div>
+              <div class="input-group">
+                <label for="book-nombre">Título / Nombre del Libro *</label>
+                <input type="text" id="book-nombre" placeholder="Ej. La Casa de los Espíritus" required />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="input-group">
+                <label for="book-autor">Autor *</label>
+                <input type="text" id="book-autor" placeholder="Ej. Isabel Allende" required />
+              </div>
+              <div class="input-group">
+                <label for="book-editorial">Editorial *</label>
+                <input type="text" id="book-editorial" placeholder="Ej. Plaza & Janés" required />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="input-group">
+                <label for="book-genero">Género *</label>
+                <select id="book-genero" required>
+                  <option value="Novela">Novela</option>
+                  <option value="Cuento">Cuento</option>
+                  <option value="Acción">Acción</option>
+                  <option value="Terror">Terror</option>
+                  <option value="Fantasía">Fantasía</option>
+                  <option value="Romance">Romance</option>
+                  <option value="Ciencia">Ciencia</option>
+                  <option value="Literatura">Literatura</option>
+                </select>
+              </div>
+              <div class="input-group">
+                <label for="book-tema">Tema Principal *</label>
+                <input type="text" id="book-tema" placeholder="Ej. Realismo mágico, familia, historia" required />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="input-group">
+                <label for="book-fecha-prod">Fecha de Producción *</label>
+                <input type="date" id="book-fecha-prod" required />
+              </div>
+              <div class="input-group">
+                <label for="book-stock">Stock Disponible *</label>
+                <input type="number" id="book-stock" min="0" value="5" required />
+              </div>
+              <div class="input-group">
+                <label for="book-estado">Estado Inicial *</label>
+                <select id="book-estado" required>
+                  <option value="Disponible">Disponible</option>
+                  <option value="Reservado">Reservado</option>
+                  <option value="Prestado">Prestado</option>
+                </select>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary">Guardar Obra en Catálogo</button>
+          </form>
+        </div>
+
+        <div id="admin-tab-clientes" class="admin-tab-content hidden">
+          <h3>Padrón de Clientes Registrados (Tabla: CLIENTE)</h3>
+          <div id="admin-clientes-list" class="admin-list-wrap"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ================= MODAL DE LA PEQUEÑA MALETA (SOLICITUD DE RESERVA) ================= -->
+  <div id="suitcase-modal" class="modal-overlay hidden">
+    <div class="request-card">
+      <button id="btn-close-suitcase" class="close-btn">✕</button>
+      
+      <div id="suitcase-form-view">
+        <div class="suitcase-title-row">
+          <span class="suitcase-big-icon">🧳</span>
+          <div>
+            <h2>Mi Maleta de Libros de Interés</h2>
+            <p class="muted-text">Revisa los libros guardados y completa tus datos para recogerlos en sede.</p>
+          </div>
+        </div>
+
+        <div id="suitcase-items-list" class="suitcase-items-list"></div>
+
+        <div id="suitcase-empty-msg" class="empty-suitcase hidden">
+          <p>Tu maleta está vacía por ahora 🧳. Haz clic en <strong>"+ A la maleta"</strong> en los libros que te interesen.</p>
+        </div>
+
+        <div id="suitcase-checkout-section">
+          <div class="pickup-notice">
+            ⚠️ <strong>Solo recojo presencial en sede:</strong> El sistema verificará automáticamente que no tengas sanciones activas antes de confirmar tu reserva.
+          </div>
+
+          <form id="suitcase-pickup-form" class="pickup-form">
+            <div class="form-row">
+              <div class="input-group">
+                <label for="req-codigo-cliente">Código de Cliente *</label>
+                <input type="text" id="req-codigo-cliente" readonly value="CLI-0001" />
+              </div>
+              <div class="input-group">
+                <label for="req-dni">DNI / Documento de Identidad *</label>
+                <input type="text" id="req-dni" required placeholder="Ej. 74829104" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="input-group">
+                <label for="req-fullname">Nombre y Apellidos del lector *</label>
+                <input type="text" id="req-fullname" required placeholder="Ej. Carlos Ramírez" />
+              </div>
+              <div class="input-group">
+                <label for="req-phone">Teléfono / WhatsApp *</label>
+                <input type="tel" id="req-phone" required placeholder="Ej. 987 654 321" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="input-group">
+                <label for="req-date">Fecha de recojo (Día/Mes/Año) *</label>
+                <input type="date" id="req-date" required />
+              </div>
+              <div class="input-group">
+                <label for="req-return-date">Fecha estimada de devolución *</label>
+                <input type="date" id="req-return-date" required />
+              </div>
+            </div>
+
+            <div class="input-group">
+              <label for="req-branch">¿En qué sede recogerás tus libros? *</label>
+              <select id="req-branch" required>
+                <option value="">-- Elige una biblioteca para el recojo --</option>
+                <option value="central">Sede Central — Av. Abancay Cdra. 4 (Centro Histórico)</option>
+                <option value="miraflores">Sede Miraflores — Av. Larco 450, Parque Central</option>
+                <option value="sanisidro">Sede San Isidro — Calle Los Laureles 215, El Olivar</option>
+                <option value="surco">Sede Surco — Av. Caminos del Inca 1320</option>
+              </select>
+            </div>
+
+            <button type="submit" class="btn-primary btn-full">Confirmar Recojo de Mi Maleta 🎫</button>
+          </form>
+        </div>
+      </div>
+
+      <div id="suitcase-success-view" class="hidden">
+        <div class="ticket-box">
+          <div class="ticket-icon">🎉</div>
+          <h2>¡Maleta Reservada para Recojo!</h2>
+          <p>Acércate a la sede elegida con tu DNI y este código de comprobante:</p>
+          <div class="ticket-code" id="ticket-code-display">RES-0001</div>
+          <div class="ticket-details" id="ticket-details-content"></div>
+          <button id="btn-done-ticket" class="btn-primary btn-full">Listo, volver a la biblioteca</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL HISTORIAL (RESERVAS, PRÉSTAMOS, RENOVACIONES Y SANCIONES) ================= -->
+  <div id="history-modal" class="modal-overlay hidden">
+    <div class="request-card">
+      <button id="btn-close-history" class="close-btn">✕</button>
+      <h2>🎫 Mi Historial Bibliotecario</h2>
+      <p class="muted-text" style="margin-bottom: 12px;">Revisa tus reservas, renueva préstamos vigentes (si no tienes sanciones) y consulta tus multas.</p>
+      
+      <div class="hist-tabs-row">
+        <button class="cat-pill active client-hist-tab" data-htab="reservas">📋 Mis Reservas</button>
+        <button class="cat-pill client-hist-tab" data-htab="prestamos">📖 Préstamos & Renovación</button>
+        <button class="cat-pill client-hist-tab" data-htab="sanciones">⚖️ Mis Sanciones</button>
+      </div>
+
+      <div id="history-list" class="history-list"></div>
+    </div>
+  </div>
+
+  <!-- ================= BOTÓN FLOTANTE Y SALÓN BIBLIOTECA IA ATENEA ================= -->
+  <button id="ai-fab" class="ai-fab" title="Abrir el Salón de Consulta IA Atenea">
+    <span class="ai-avatar">🏛️</span>
+    <span class="ai-fab-label">Salón Biblioteca IA • Consulta Tramas</span>
+  </button>
+
+  <div id="ai-library-modal" class="modal-overlay hidden">
+    <div class="ai-library-hall">
+      <div class="ai-hall-bg"></div>
+      <div class="ai-hall-veil"></div>
+
+      <div class="ai-hall-inner">
+        <div class="ai-hall-header">
+          <div class="ai-hall-brand">
+            <span class="ai-hall-crest">🏛️</span>
+            <div>
+              <h2>Salón de Consulta Literaria • Atenea IA</h2>
+              <p>Tu bibliotecaria virtual entre estanterías de 200 obras reales, tramas y sedes de recojo</p>
+            </div>
+          </div>
+          <button id="btn-close-ai" class="close-btn">✕</button>
+        </div>
+
+        <div class="ai-hall-body">
+          <aside class="ai-shelf-sidebar">
+            <h4>📚 Estantes de Consulta</h4>
+            <p class="shelf-hint">Haz clic en un tema o escribe el nombre de cualquiera de los 200 libros:</p>
+            <div class="shelf-buttons">
+              <button class="quick-chip-hall" data-prompt="¿Dónde puedo recoger mis libros y en qué horarios?">📍 Sedes y Horarios de Recojo</button>
+              <button class="quick-chip-hall" data-prompt="¿Cómo puedo renovar un préstamo?">🔄 Cómo renovar un préstamo</button>
+              <button class="quick-chip-hall" data-prompt="Recomiéndame 3 libros de fantasía">🐉 Recomendación de Fantasía</button>
+              <button class="quick-chip-hall" data-prompt="Recomiéndame 3 libros de terror">🕯️ Recomendación de Terror</button>
+              <button class="quick-chip-hall" data-prompt="Recomiéndame 3 novelas clásicas">📜 Recomendación de Novela</button>
+              <button class="quick-chip-hall" data-prompt="¿De qué trata Cien Años de Soledad?">📖 Trama: Cien Años de Soledad</button>
+            </div>
+          </aside>
+
+          <div class="ai-reading-room">
+            <div id="ai-messages" class="ai-messages-hall">
+              <div class="ai-msg bot">
+                Bienvenido al <strong>Salón de Lectura Atenea IA</strong> 🕯️📚.<br><br>
+                Estoy rodeada de nuestras <strong>200 obras reales</strong>. Escríbeme el título de cualquier libro para contarte su trama completa, pídeme recomendaciones por género o consúltame en qué sede recoger tu maleta.
+              </div>
+            </div>
+
+            <form id="ai-form" class="ai-input-hall">
+              <input type="text" id="ai-input" placeholder="Ej. ¿De qué trata El Nombre del Viento? o ¿Cómo renuevo un libro?" required />
+              <button type="submit">Consultar a Atenea ✦</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
