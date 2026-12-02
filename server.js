@@ -375,43 +375,45 @@ async function syncToNeon(data) {
     }
 
     // 3. LIBROS (mapea por id_libro Y por cod_libro)
-    const bookCodeMap = new Map();
-    for (const l of data.libros || []) {
-      const idGenero = await getOrCreateCatalogId(client, "GENERO", "id_genero", l.genero, "Literatura");
-      const idEditorial = await getOrCreateCatalogId(client, "EDITORIAL", "id_editorial", l.editorial, "Planeta");
-      const cod = l.cod_libro || `LIB-${String(l.id_libro || Date.now()).slice(-4)}`;
-      const estadoVal = ["Disponible", "Reservado", "Prestado"].includes(l.estado)
-        ? l.estado
-        : (Number(l.stock_disponible) > 0 ? "Disponible" : "Prestado");
+const bookCodeMap = new Map();
+for (const l of data.libros || []) {
+  const idGenero = await getOrCreateCatalogId(client, "GENERO", "id_genero", l.genero, "Literatura");
+  const idEditorial = await getOrCreateCatalogId(client, "EDITORIAL", "id_editorial", l.editorial, "Planeta");
+  const cod = l.cod_libro || l.codigo || `LIB-${String(l.id_libro || Date.now()).padStart(4, "0")}`;
+  const tituloReal = l.nombre || l.titulo || l.title || null;
+  const autorReal = l.autor || l.author || null;
+  const temaReal = l.tema || l.sinopsis || l.descripcion || "Literatura general";
+  const estadoVal = ["Disponible", "Reservado", "Prestado"].includes(l.estado)
+    ? l.estado
+    : (Number(l.stock_disponible ?? l.stock ?? 1) > 0 ? "Disponible" : "Prestado");
 
-      const res = await client.query(
-        `INSERT INTO LIBRO (cod_libro, nombre, autor, tema, fecha_produccion, stock_disponible, estado, id_genero, id_editorial)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-         ON CONFLICT (cod_libro) DO UPDATE SET
-           nombre = EXCLUDED.nombre,
-           autor = EXCLUDED.autor,
-           tema = EXCLUDED.tema,
-           stock_disponible = EXCLUDED.stock_disponible,
-           estado = EXCLUDED.estado,
-           id_genero = EXCLUDED.id_genero,
-           id_editorial = EXCLUDED.id_editorial
-         RETURNING id_libro`,
-        [
-          cod,
-          l.nombre || "Sin título",
-          l.autor || "Autor Desconocido",
-          l.tema || "General",
-          formatDateISO(l.fecha_produccion),
-          Number(l.stock_disponible ?? 1),
-          estadoVal,
-          idGenero,
-          idEditorial
-        ]
-      );
-      bookIdMap.set(Number(l.id_libro), res.rows[0].id_libro);
-      bookCodeMap.set(cod, res.rows[0].id_libro);
-    }
-
+  const res = await client.query(
+    `INSERT INTO LIBRO (cod_libro, nombre, autor, tema, fecha_produccion, stock_disponible, estado, id_genero, id_editorial)
+     VALUES ($1, COALESCE($2, 'Libro ' || $1), COALESCE($3, 'Autor Registrado'), $4, $5, $6, $7, $8, $9)
+     ON CONFLICT (cod_libro) DO UPDATE SET
+       nombre = COALESCE($2, LIBRO.nombre),
+       autor = COALESCE($3, LIBRO.autor),
+       tema = COALESCE($4, LIBRO.tema),
+       stock_disponible = EXCLUDED.stock_disponible,
+       estado = EXCLUDED.estado,
+       id_genero = EXCLUDED.id_genero,
+       id_editorial = EXCLUDED.id_editorial
+     RETURNING id_libro`,
+    [
+      cod,
+      tituloReal,
+      autorReal,
+      temaReal,
+      formatDateISO(l.fecha_produccion || l.anio),
+      Number(l.stock_disponible ?? l.stock ?? 1),
+      estadoVal,
+      idGenero,
+      idEditorial
+    ]
+  );
+  bookIdMap.set(Number(l.id_libro), res.rows[0].id_libro);
+  bookCodeMap.set(cod, res.rows[0].id_libro);
+}
     // Helper para resolver IDs reales en Neon aunque el frontend mande otro formato
     const resolveClienteId = async (rawId) => {
       if (clientIdMap.has(Number(rawId))) return clientIdMap.get(Number(rawId));
